@@ -1,0 +1,2 @@
+[console_scripts]
+aftax = aftax.cli:main

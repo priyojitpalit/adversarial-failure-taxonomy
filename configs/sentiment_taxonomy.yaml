@@ -1,0 +1,34 @@
+experiment:
+  name: sentiment_failure_taxonomy
+  seed: 7
+  output_dir: outputs
+  dataset:
+    path: data/samples/sentiment.csv
+    text_column: text
+    label_column: label
+  model:
+    name: keyword_sentiment
+    params:
+      positive_threshold: 1
+      negative_threshold: -1
+  attacks:
+    - name: synonym_substitution
+      enabled: true
+      params:
+        max_changes: 2
+        preserve_length: false
+    - name: negation_rewrite
+      enabled: true
+      params:
+        max_changes: 1
+    - name: character_noise
+      enabled: true
+      params:
+        max_changes: 1
+  runtime:
+    fail_fast: false
+    save_all_events: true
+  taxonomy:
+    min_failures_for_clustering: 4
+    n_clusters: 3
+    random_state: 7

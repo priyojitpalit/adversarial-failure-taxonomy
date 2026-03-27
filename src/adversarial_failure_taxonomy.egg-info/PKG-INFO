@@ -1,0 +1,134 @@
+Metadata-Version: 2.4
+Name: adversarial-failure-taxonomy
+Version: 0.1.0
+Summary: Research-grade framework for adversarial failure taxonomy construction over text classifiers.
+Author: Priyojit Palit
+License: MIT
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pandas>=2.1.0
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: PyYAML>=6.0.1
+Requires-Dist: scikit-learn>=1.4.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: pytest-cov>=5.0.0; extra == "dev"
+Requires-Dist: ruff>=0.4.0; extra == "dev"
+Requires-Dist: mypy>=1.9.0; extra == "dev"
+
+# Adversarial Failure Taxonomy
+
+Adversarial Failure Taxonomy is a modular Python framework for discovering, clustering, and labeling model failures induced by text perturbation attacks. The system is designed to support reproducible robustness experiments, large-scale attack trace collection, and post hoc construction of interpretable failure taxonomies.
+
+## Research Objectives
+
+This repository addresses a research question that is adjacent to, but distinct from, standard adversarial evaluation:
+
+> When a text classifier fails under perturbation, what kind of failure is it?
+
+Rather than stopping at attack success rate, the framework captures stepwise transformations, token-level metadata, instability metrics, and derived linguistic features, then builds a taxonomy over failure cases using unsupervised clustering and rule-based cluster naming.
+
+## Core Capabilities
+
+- Configuration-driven experiment execution
+- Pluggable attack modules and model adapters
+- Structured JSONL event logging
+- Failure-only feature extraction pipeline
+- Cluster construction over adversarial traces
+- Automatic cluster labeling based on dominant feature signatures
+- Reproducible outputs, reports, and taxonomy artifacts
+
+## Repository Layout
+
+```text
+adversarial-failure-taxonomy/
+├── configs/
+├── data/
+│   └── samples/
+├── outputs/
+├── scripts/
+├── src/
+│   └── aftax/
+│       ├── attacks/
+│       ├── config/
+│       ├── core/
+│       ├── data/
+│       ├── eval/
+│       ├── features/
+│       ├── logging_system/
+│       ├── models/
+│       ├── reports/
+│       ├── storage/
+│       ├── taxonomy/
+│       └── utils/
+└── tests/
+```
+
+## Quick Start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .[dev]
+```
+
+Run a complete experiment:
+
+```bash
+aftax run --config configs/sentiment_taxonomy.yaml
+```
+
+Build a taxonomy from a previous run:
+
+```bash
+aftax taxonomy --config configs/sentiment_taxonomy.yaml --run-id latest
+```
+
+Generate both experiment outputs and taxonomy artifacts in one pass:
+
+```bash
+aftax full --config configs/sentiment_taxonomy.yaml
+```
+
+## Experiment Outputs
+
+A standard run produces:
+
+- `attack_events.jsonl` — full attack trace records
+- `failure_events.jsonl` — failures only
+- `experiment_summary.json` — aggregate metrics
+- `failure_features.csv` — vectorizable feature table
+- `taxonomy_assignments.csv` — cluster assignments
+- `taxonomy_report.md` — interpretable taxonomy narrative
+
+## Default Demonstration Setup
+
+The sample configuration uses a lexicon-based sentiment model with multiple perturbation operators:
+
+- synonym substitution
+- negation rewrite
+- noise injection
+
+This baseline is intentionally transparent so that failure mechanisms remain easy to inspect. The framework is built so additional adapters can be added for neural models and external inference APIs.
+
+## Extension Points
+
+### Add a new model
+
+Implement `BaseTextModel` and register it in `aftax.models.registry`.
+
+### Add a new attack
+
+Implement `BaseAttack` and register it in `aftax.attacks.registry`.
+
+### Add a new taxonomy encoder
+
+Implement an encoder that converts raw failure records into a tabular feature representation suitable for clustering.
+
+## Reproducibility
+
+The framework records seed values, configuration snapshots, attack metadata, raw predictions, transformed text, and cluster construction parameters under each run directory.
+
+## License
+
+MIT
